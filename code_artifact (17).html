@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكي رصد درجات الطلاب الذكي والخطة العلاجية والسلوك</title>
+    <!-- خط القاهرة الاحترافي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS للتصميم العصري -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- مكتبة الأيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0b4c35',     /* أخضر أكاديمي عميق */
+                            medium: '#156a4b',   /* أخضر وسط */
+                            light: '#f2f8f5',    /* خلفية ناعمة */
+                            accent: '#cf9e3d',   /* ذهبي للتمييز والأزرار */
+                            accentHover: '#b5852b'
+                        }
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f4f2;
+        }
+        /* إخفاء الأسهم الافتراضية لحقول الأرقام */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        
+        .scrollbar-none::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-none {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* تنسيق خاص للطباعة */
+        @media print {
+            body {
+                background-color: #ffffff;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-card {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-header {
+                display: block !important;
+            }
+        }
+
+        /* تنسيق طباعة الشهادة فقط */
+        @media print {
+            body.printing-cert {
+                background-color: #ffffff !important;
+            }
+            body.printing-cert .no-print,
+            body.printing-cert header,
+            body.printing-cert main,
+            body.printing-cert #confirm-modal,
+            body.printing-cert #import-modal,
+            body.printing-cert #toast {
+                display: none !important;
+            }
+            body.printing-cert #certificate-modal {
+                position: absolute !important;
+                inset: 0 !important;
+                background: white !important;
+                display: flex !important;
+                opacity: 1 !important;
+                z-index: 9999 !important;
+            }
+            body.printing-cert #cert-card-container {
+                border: 12px double #0b4c35 !important;
+                box-shadow: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: auto !important;
+                padding: 2.5rem !important;
+                margin: 0 !important;
+            }
+            body.printing-cert .no-print-cert {
+                display: none !important;
+            }
+        }
+
+        /* تنسيق طباعة التقرير الشامل الفردي */
+        @media print {
+            body.printing-individual-report .no-print,
+            body.printing-individual-report header,
+            body.printing-individual-report main,
+            body.printing-individual-report #confirm-modal,
+            body.printing-individual-report #import-modal,
+            body.printing-individual-report #toast {
+                display: none !important;
+            }
+            body.printing-individual-report #tab-student-report {
+                display: block !important;
+                position: absolute !important;
+                inset: 0 !important;
+                background: white !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body.printing-individual-report .report-actions-panel,
+            body.printing-individual-report .report-config-panel {
+                display: none !important;
+            }
+            body.printing-individual-report .report-printable-area {
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: white !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-height-screen pb-12 text-gray-800">
+
+    <!-- ترويسة رئيسية للهوية الأكاديمية بالطباعة -->
+    <div class="hidden print-header w-full mb-6 border-b-2 border-brand-dark pb-4">
+        <div class="flex justify-between items-center px-4">
+            <div>
+                <h1 class="text-xl font-bold text-brand-dark">المملكة العربية السعودية</h1>
+                <p class="text-xs text-gray-600">وزارة التعليم</p>
+                <p class="text-xs text-gray-600">المدرسة: ............................</p>
+            </div>
+            <div class="text-center">
+                <h2 class="text-lg font-extrabold text-brand-dark">سجل رصد مستويات الطلاب وأثر الخطة العلاجية والمهام والسلوك</h2>
+                <p class="text-xs text-gray-500 mt-1" id="print-current-period-lbl">الفترة المحددة: الفترة الأولى</p>
+            </div>
+            <div class="text-left">
+                <p class="text-xs text-gray-600">العام الدراسي: ١٤٤٧ هـ / ٢٠٢٦ م</p>
+                <p class="text-xs text-gray-600">المعلم: ............................</p>
+                <p class="text-xs text-gray-600">المادة: ............................</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- شريط الإعلان العلوي التفاعلي -->
+    <header class="no-print bg-brand-dark text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-brand-accent p-2 rounded-lg text-brand-dark">
+                    <i class="fa-solid fa-file-excel text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-wide">المساعد الذكي لرصد درجات وسلوك الطلاب</h1>
+                    <p class="text-xs text-green-200">نظام محاكاة تفاعلي لخطط التحسين والأثر والمتابعة والسلوك والمهام والمواظبة</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="exportToExcel()" class="bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold px-4 py-2 rounded-lg transition text-sm flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-file-excel"></i> تنزيل ملف Excel مباشر
+                </button>
+                <button onclick="exportToExcelSimulation()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2 rounded-lg transition text-sm flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-info-circle"></i> دليل المعادلات
+                </button>
+                <button onclick="window.print()" class="bg-white hover:bg-gray-100 text-brand-dark font-bold px-4 py-2 rounded-lg transition text-sm flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-print"></i> طباعة السجل والتقرير
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 mt-6">
+        
+        <!-- لوحة التحكم في الأوزان والفترات -->
+        <section class="no-print bg-white rounded-xl p-6 shadow-md border border-gray-100 mb-6">
+            <h2 class="text-lg font-bold text-brand-dark mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-gears text-brand-accent"></i>
+                إعدادات الفترة الدراسية الحالية (التحكم بالوزن والدرجة الكلية)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">الفترة التدريسية الحالية</label>
+                    <select id="period-selector" onchange="updatePeriodLabel()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-medium focus:border-transparent outline-none">
+                        <option value="الفترة الأولى">الفترة الأولى (منتصف الفصل)</option>
+                        <option value="الفترة الثانية">الفترة الثانية (الأعمال الفصلية)</option>
+                        <option value="الفصل الدراسي">مجموع الفصل الدراسي بالكامل</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">الدرجة القصوى للشفهي والمشاركة</label>
+                    <input type="number" id="max-oral" value="20" min="5" max="100" oninput="calculateAllGrades()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-brand-medium outline-none text-center text-brand-dark bg-brand-light">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">الدرجة القصوى للاختبار التحريري (متغير)</label>
+                    <input type="number" id="max-written" value="80" min="5" max="100" oninput="calculateAllGrades()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-brand-medium outline-none text-center text-brand-dark bg-brand-light">
+                </div>
+                <div class="bg-brand-light border border-green-100 rounded-lg p-3 flex flex-col justify-center items-center text-center">
+                    <span class="text-xs text-gray-500 font-semibold">المجموع الكلي المتاح للفترة</span>
+                    <span id="total-max-lbl" class="text-xl font-extrabold text-brand-dark">100</span>
+                </div>
+            </div>
+            <div class="mt-3 text-xs text-gray-500 flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-brand-accent"></i>
+                <span>عند تغيير وزن الاختبار التحريري، سيقوم النظام تلقائياً بإعادة حساب النسبة المئوية الموزونة وتحديث تقدير ومستوى كل طالب بدقة تامة.</span>
+            </div>
+        </section>
+
+        <!-- لوحة احصائيات سريعة للتحفيز والرصد المباشر -->
+        <section class="no-print grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 flex items-center gap-4">
+                <div class="bg-emerald-100 text-brand-dark p-3 rounded-lg text-xl"><i class="fa-solid fa-users"></i></div>
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold">عدد الطلاب الكلي</p>
+                    <p id="stat-total-students" class="text-xl font-bold text-brand-dark">0</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 flex items-center gap-4">
+                <div class="bg-yellow-100 text-brand-accent p-3 rounded-lg text-xl"><i class="fa-solid fa-circle-check"></i></div>
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold">نسبة متوسط الصف</p>
+                    <p id="stat-class-average" class="text-xl font-bold text-brand-dark">0%</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 flex items-center gap-4">
+                <div class="bg-red-50 text-red-600 p-3 rounded-lg text-xl"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold">مستحقو التحسين (&lt; 100%)</p>
+                    <p id="stat-remediation-count" class="text-sm font-bold text-red-600">0 طلاب</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 flex items-center gap-4">
+                <div class="bg-blue-100 text-blue-600 p-3 rounded-lg text-xl"><i class="fa-solid fa-graduation-cap"></i></div>
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold">المتفوقين (ممتاز/جيد جداً)</p>
+                    <p id="stat-excellent-count" class="text-xl font-bold text-brand-medium">0 طلاب</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- نظام علامات التبويب المطور للتنقل بين أوراق العمل -->
+        <div class="no-print flex overflow-x-auto whitespace-nowrap pb-2 scrollbar-none border-b border-gray-200 mb-6 bg-white rounded-t-xl p-2 shadow-sm gap-2">
+            <button onclick="switchTab('tab-grades')" id="btn-tab-grades" class="tab-btn active bg-brand-dark text-white px-5 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 transition shrink-0">
+                <i class="fa-solid fa-table-list"></i> الورقة ١: رصد الدرجات والمهام
+            </button>
+            <button onclick="switchTab('tab-reremediation')" id="btn-tab-reremediation" class="tab-btn text-gray-600 hover:bg-gray-100 px-5 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 transition shrink-0">
+                <i class="fa-solid fa-hand-holding-heart"></i> الورقة ٢: خطة التحسين والأثر
+                <span id="remediation-badge" class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full hidden">0</span>
+            </button>
+            <button onclick="switchTab('tab-behavior')" id="btn-tab-behavior" class="tab-btn text-gray-600 hover:bg-gray-100 px-5 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 transition shrink-0">
+                <i class="fa-solid fa-user-check"></i> الورقة ٣: السلوك والمواظبة
+            </button>
+            <button onclick="switchTab('tab-student-report')" id="btn-tab-student-report" class="tab-btn text-gray-600 hover:bg-gray-100 px-5 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 transition shrink-0">
+                <i class="fa-solid fa-address-card"></i> الورقة ٤: البطاقة الشاملة للطالب
+            </button>
+            <button onclick="switchTab('tab-tasks-report')" id="btn-tab-tasks-report" class="tab-btn text-gray-600 hover:bg-gray-100 px-5 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 transition shrink-0">
+                <i class="fa-solid fa-chart-pie"></i> الورقة ٥: تقرير تسليم المشاريع والواجبات
+            </button>
+            <button onclick="switchTab('tab-instructions')" id="btn-tab-instructions" class="tab-btn text-gray-600 hover:bg-gray-100 px-5 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 transition shrink-0">
+                <i class="fa-solid fa-code"></i> دليل الصيغ
+            </button>
+        </div>
+
+        <!-- الورقة الأولى: سجل رصد الفترات والمتابعة والمهام -->
+        <div id="tab-grades" class="tab-content print-card bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden mb-6">
+            <div class="no-print p-4 bg-brand-light border-b border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-3">
+                <h3 class="font-bold text-brand-dark text-base flex items-center gap-2">
+                    <i class="fa-solid fa-user-pen text-brand-accent"></i>
+                    بيانات رصد درجات الطلاب وتسليم الأعمال
+                </h3>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openImportModal()" class="bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold px-4 py-2 rounded-lg transition text-xs flex items-center gap-1 shadow-sm">
+                        <i class="fa-solid fa-file-import"></i> استيراد أسماء متعددة (نسخ/لصق)
+                    </button>
+                    <button onclick="addNewStudentRow()" class="bg-brand-medium hover:bg-brand-dark text-white font-bold px-4 py-2 rounded-lg transition text-xs flex items-center gap-1 shadow-sm">
+                        <i class="fa-solid fa-user-plus"></i> إضافة طالب جديد
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto w-full">
+                <table class="w-full text-right border-collapse min-w-[700px]">
+                    <thead>
+                        <tr class="bg-brand-dark text-white text-sm">
+                            <th class="py-3.5 px-3 font-bold border-l border-brand-medium w-12 text-center">#</th>
+                            <th class="py-3.5 px-3 font-bold border-l border-brand-medium">اسم الطالب</th>
+                            <th class="py-3.5 px-3 font-bold border-l border-brand-medium text-center w-24">الدرجة الشفهية</th>
+                            <th class="py-3.5 px-3 font-bold border-l border-brand-medium text-center w-24">درجة التحريري</th>
+                            <th class="py-3.5 px-3 font-bold border-l border-brand-medium text-center w-24">المجموع الأصلي</th>
+                            <th class="py-3.5 px-3 font-bold border-l border-brand-medium text-center w-28">درجة التحسين</th>
+                            <th class="py-3.5 px-3 font-bold border-l border-brand-medium text-center w-20">المشروع</th>
+                            <th class="py-3.5 px-3 font-bold border-l border-brand-medium text-center w-20">الواجبات</th>
+                            <th class="py-3.5 px-3 font-bold border-l border-brand-medium text-center w-28">المجموع النهائي</th>
+                            <th class="py-3.5 px-3 font-bold border-l border-brand-medium text-center w-20">النسبة (%)</th>
+                            <th class="py-3.5 px-3 font-bold border-l border-brand-medium text-center w-24">التقدير والشهادة</th>
+                            <th class="py-3.5 px-3 font-bold text-center w-24 no-print">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-table-body" class="divide-y divide-gray-100">
+                        <!-- تعبئة الأسطر ديناميكياً عبر الجافا سكربت -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="no-print p-4 bg-gray-50 border-t border-gray-100 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-gray-500">
+                <span class="flex items-center gap-1 text-red-600 font-semibold">
+                    <span class="inline-block w-3 h-3 rounded bg-red-100 border border-red-200"></span>
+                    السطر الملون بالأحمر الفاتح يرمز للطلاب المستهدفين بالدعم الحرج (أقل من 60%). والتحسين متاح لكل طالب حصل على أقل من 100%.
+                </span>
+                <button onclick="promptResetToDefaults()" class="text-gray-400 hover:text-red-500 transition flex items-center gap-1 font-semibold">
+                    <i class="fa-solid fa-arrows-rotate"></i> إعادة تعيين السجل للبيانات الافتراضية
+                </button>
+            </div>
+        </div>
+
+        <!-- الورقة الثانية: خطة التحسين وأثر المعلم التوجيهي -->
+        <div id="tab-reremediation" class="tab-content print-card bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden mb-6 hidden">
+            <div class="p-5 border-b border-gray-100">
+                <h3 class="font-bold text-brand-dark text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-hand-holding-heart text-brand-accent"></i>
+                    سجل الأثر واستمارة خطة التحسين للطلاب دون خط التمكن والدرجة الكاملة
+                </h3>
+                <p class="text-xs text-gray-500 mt-1 no-print">يتم استيراد أسماء الطلاب الحاصلين على أقل من 100% في المجموع تلقائياً هنا لتحديد مهاراتهم غير المتقنة وتتبع تحسن درجاتهم بعد التقييم الإضافي.</p>
+            </div>
+
+            <div class="overflow-x-auto w-full">
+                <table class="w-full text-right border-collapse min-w-[800px]">
+                    <thead>
+                        <tr class="bg-brand-accent text-brand-dark text-sm">
+                            <th class="py-3.5 px-4 font-bold border-l border-yellow-600 w-12 text-center">#</th>
+                            <th class="py-3.5 px-4 font-bold border-l border-yellow-600 w-48">اسم الطالب المستهدف</th>
+                            <th class="py-3.5 px-4 font-bold border-l border-yellow-600 text-center w-28">المجموع السابق</th>
+                            <th class="py-3.5 px-4 font-bold border-l border-yellow-600">المهارات والفاقد التعليمي غير المتقن</th>
+                            <th class="py-3.5 px-4 font-bold border-l border-yellow-600">نوع الإجراء والتدخل المقترح</th>
+                            <th class="py-3.5 px-4 font-bold border-l border-yellow-600 text-center w-36">الدرجة بعد التحسين</th>
+                            <th class="py-3.5 px-4 font-bold text-center w-32">الحالة اللاحقة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="remediation-table-body" class="divide-y divide-gray-100">
+                        <!-- تعبئة الجدول ديناميكياً للطلاب المستهدفين بالدعم -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="remediation-empty-state" class="p-12 text-center text-gray-400 hidden">
+                <i class="fa-solid fa-circle-check text-5xl text-emerald-500 mb-3"></i>
+                <h4 class="font-bold text-lg text-emerald-700">مبارك! لا يوجد طلاب مستهدفين بالدعم</h4>
+                <p class="text-sm text-gray-500 mt-1">كافة الطلاب المحالين حائزون على تقدير متفوق ومستقر بأكثر من 60%.</p>
+            </div>
+            
+            <div class="p-4 bg-brand-light border-t border-gray-100 text-xs text-brand-dark leading-relaxed">
+                <strong>💡 التوجيه الإداري:</strong> يلتزم المعلم وفقاً لتعليمات قياس الأثر بتوثيق المهارات المفقودة بدقة ورصد تحسن مستوى الطالب وتعديل درجاته في خانة (الدرجة بعد التحسين) كبرهان وإثبات على معالجة الفقد التعليمي.
+            </div>
+        </div>
+
+        <!-- الورقة الثالثة: سجل رصد السلوك والمواظبة -->
+        <div id="tab-behavior" class="tab-content print-card bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden mb-6 hidden">
+            <div class="p-5 border-b border-gray-100 bg-brand-light flex justify-between items-center">
+                <div>
+                    <h3 class="font-bold text-brand-dark text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-user-check text-brand-accent"></i>
+                        سجل رصد السلوك والمواظبة اليومية للفصل الدراسي
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-1">تابع غيابات وتأخر الطلاب وسلوكهم العام داخل الفصل مع إدراج التوصيات السلوكية مباشرة.</p>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto w-full">
+                <table class="w-full text-right border-collapse min-w-[800px]">
+                    <thead>
+                        <tr class="bg-brand-dark text-white text-sm">
+                            <th class="py-3.5 px-4 font-bold border-l border-brand-medium w-12 text-center">#</th>
+                            <th class="py-3.5 px-4 font-bold border-l border-brand-medium w-64">اسم الطالب</th>
+                            <th class="py-3.5 px-4 font-bold border-l border-brand-medium text-center w-32">حالات الغياب (أيام)</th>
+                            <th class="py-3.5 px-4 font-bold border-l border-brand-medium text-center w-32">حالات التأخر (أيام)</th>
+                            <th class="py-3.5 px-4 font-bold border-l border-brand-medium text-center w-56">التقييم السلوكي العام</th>
+                            <th class="py-3.5 px-4 font-bold border-l border-brand-medium">توصيات وملاحظات المعلم السلوكية</th>
+                        </tr>
+                    </thead>
+                    <tbody id="behavior-table-body" class="divide-y divide-gray-100">
+                        <!-- تعبأ ديناميكياً من الجافاسكربت -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-4 bg-yellow-50 border-t border-gray-100 text-xs text-amber-800 leading-relaxed flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                <span>يتم رصد حالات الغياب والتأخر لتقدير نسبة المواظبة التلقائية للطالب وعكسها بذكاء داخل تقارير الأداء وبطاقته الشاملة.</span>
+            </div>
+        </div>
+
+        <!-- الورقة الرابعة: البطاقة الشاملة والتقرير الفردي للطالب -->
+        <div id="tab-student-report" class="tab-content bg-transparent mb-6 hidden">
+            
+            <!-- لوحة فرز الطالب (تختفي بالطباعة) -->
+            <div class="no-print bg-white p-6 rounded-xl shadow-md border border-gray-100 mb-4 flex flex-col md:flex-row justify-between items-center gap-4 report-actions-panel">
+                <div class="flex items-center gap-3 w-full md:w-auto">
+                    <div class="bg-brand-accent p-2 rounded-lg text-brand-dark">
+                        <i class="fa-solid fa-address-card text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-brand-dark text-base">منصة طباعة وتوليد البطاقة الشاملة للطالب</h3>
+                        <p class="text-xs text-gray-500">اختر طالباً من القائمة المنسدلة لعرض تقريره التحليلي الشامل فوراً.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                    <label class="text-xs font-bold text-gray-600 block shrink-0">استعلام عن الطالب:</label>
+                    <select id="report-student-selector" onchange="renderIndividualReport()" class="border border-brand-medium rounded-lg px-4 py-2 text-sm font-semibold text-brand-dark focus:ring-2 focus:ring-brand-medium outline-none bg-brand-light min-w-[250px]">
+                        <!-- تعبأ قائمة الاختيارات ديناميكياً -->
+                    </select>
+                    <button onclick="printIndividualReport()" class="bg-brand-medium hover:bg-brand-dark text-white font-bold px-4 py-2.5 rounded-lg transition text-xs flex items-center gap-2 shadow">
+                        <i class="fa-solid fa-print"></i> طباعة تقرير الطالب فقط
+                    </button>
+                </div>
+            </div>
+
+            <!-- حقول التخصيص الفوري للتقرير الشامل (تختفي عند الطباعة) -->
+            <div class="no-print bg-white border border-gray-200 rounded-xl p-5 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs shadow-sm report-config-panel">
+                <div>
+                    <label class="block text-gray-600 mb-1 font-bold">اسم مدرسة التقرير</label>
+                    <input type="text" id="report-school-input" value="مدرسة التميز النموذجية" oninput="updateReportSignatures()" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-medium bg-gray-50 focus:bg-white transition">
+                </div>
+                <div>
+                    <label class="block text-gray-600 mb-1 font-bold">اسم رائد / معلم الصف</label>
+                    <input type="text" id="report-teacher-input" value="أحمد بن محمد" oninput="updateReportSignatures()" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-medium bg-gray-50 focus:bg-white transition">
+                </div>
+                <div>
+                    <label class="block text-gray-600 mb-1 font-bold">اسم قائد المدرسة</label>
+                    <input type="text" id="report-principal-input" value="خالد بن عبد الله" oninput="updateReportSignatures()" class="w-full border border-gray-300 rounded-lg px-3 py-1.5 outline-none focus:ring-2 focus:ring-brand-medium bg-gray-50 focus:bg-white transition">
+                </div>
+            </div>
+
+            <!-- بطاقة التقرير الفعلية (قابلة للطباعة المستقلة) -->
+            <div class="bg-white rounded-xl shadow-lg border-2 border-brand-dark p-8 max-w-4xl mx-auto relative report-printable-area overflow-hidden">
+                
+                <!-- زخارف خلفية للتقرير -->
+                <div class="absolute top-0 right-0 w-32 h-32 bg-brand-light/20 rounded-bl-full border-b border-l border-brand-accent/20 pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 w-32 h-32 bg-brand-light/20 rounded-tr-full border-t border-r border-brand-accent/20 pointer-events-none"></div>
+
+                <!-- الهيدر الداخلي للتقرير -->
+                <div class="flex justify-between items-start border-b-2 border-brand-dark pb-6 mb-6">
+                    <div>
+                        <h4 class="text-base font-bold text-brand-dark">المملكة العربية السعودية</h4>
+                        <p class="text-xs text-gray-500">وزارة التعليم</p>
+                        <p class="text-xs text-gray-600 mt-1" id="report-school-name">مدرسة التميز النموذجية</p>
+                    </div>
+                    <div class="text-center">
+                        <span class="bg-brand-accent/20 text-brand-dark text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2 inline-block">وثيقة أداء سرية وخاصة</span>
+                        <h2 class="text-xl font-extrabold text-brand-dark">البطاقة الشاملة لمستوى الطالب والأثر السلوكي</h2>
+                        <p class="text-xs text-gray-500 mt-1">الفترة المستعلم عنها: <span class="font-bold text-brand-medium" id="report-period-name">الفترة الأولى</span></p>
+                    </div>
+                    <div class="text-left text-xs">
+                        <p class="text-gray-600">العام الدراسي: ١٤٤٧ هـ</p>
+                        <p class="text-gray-600 mt-1">الصف: المجموعات العامة</p>
+                        <p class="text-gray-500 mt-1" id="report-date">تاريخ الرصد: 2026م</p>
+                    </div>
+                </div>
+
+                <!-- تفاصيل تعريفية بالطالب المستعلم عنه -->
+                <div class="bg-brand-light border border-green-100 rounded-xl p-4 mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-brand-dark text-white p-2 rounded-full w-10 h-10 flex items-center justify-center">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-gray-500 block font-semibold">اسم الطالب رباعياً</span>
+                            <span class="text-base font-bold text-brand-dark" id="report-student-name">أحمد بن محمد العتيبي</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-end gap-6 text-left">
+                        <div class="text-right">
+                            <span class="text-[10px] text-gray-500 block font-semibold">مؤشر التحصيل الأكاديمي</span>
+                            <span id="report-final-status-badge" class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800">مستقر ومتفوق</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    
+                    <!-- الجانب الأكاديمي -->
+                    <div class="md:col-span-2 border border-gray-100 rounded-xl p-5 shadow-inner bg-gray-50/50 flex flex-col justify-between">
+                        <h4 class="font-bold text-brand-dark text-sm border-b border-gray-200 pb-2 mb-3 flex items-center gap-1.5">
+                            <i class="fa-solid fa-graduation-cap text-brand-accent"></i>
+                            أولاً: التحصيل الدراسي ورصد التقييمات
+                        </h4>
+                        <div class="grid grid-cols-3 gap-3 text-center mb-4">
+                            <div class="bg-white border border-gray-100 p-2.5 rounded-lg">
+                                <span class="text-[10px] text-gray-400 block font-semibold">الدرجة الشفهية</span>
+                                <strong class="text-lg text-brand-dark font-mono block mt-1" id="report-oral-grade">0 / 20</strong>
+                            </div>
+                            <div class="bg-white border border-gray-100 p-2.5 rounded-lg">
+                                <span class="text-[10px] text-gray-400 block font-semibold">درجة الاختبار التحريري</span>
+                                <strong class="text-lg text-brand-dark font-mono block mt-1" id="report-written-grade">0 / 80</strong>
+                            </div>
+                            <div class="bg-white border border-gray-100 p-2.5 rounded-lg">
+                                <span class="text-[10px] text-gray-400 block font-semibold">درجة التحسين</span>
+                                <strong class="text-lg text-amber-600 font-mono block mt-1" id="report-improvement-grade">-</strong>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center bg-brand-dark text-white p-3 rounded-xl">
+                            <div class="text-right">
+                                <span class="text-[10px] text-green-200 font-semibold block">المجموع النهائي والنسبة</span>
+                                <span class="text-sm font-bold block" id="report-final-percentage">0% (0 من 100)</span>
+                            </div>
+                            <div class="bg-brand-accent text-brand-dark font-extrabold px-4 py-1.5 rounded-lg text-sm" id="report-grade-word">
+                                ممتاز
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- السلوك والمواظبة -->
+                    <div class="border border-gray-100 rounded-xl p-5 shadow-inner bg-gray-50/50 flex flex-col justify-between">
+                        <h4 class="font-bold text-brand-dark text-sm border-b border-gray-200 pb-2 mb-3 flex items-center gap-1.5">
+                            <i class="fa-solid fa-id-card text-brand-accent"></i>
+                            ثانياً: السلوك والمواظبة
+                        </h4>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between border-b border-gray-100 pb-1.5">
+                                <span class="text-gray-500">حالات الغياب:</span>
+                                <strong class="text-brand-dark font-mono text-sm" id="report-absence-count">0 أيام</strong>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-100 pb-1.5">
+                                <span class="text-gray-500">حالات التأخر:</span>
+                                <strong class="text-brand-dark font-mono text-sm" id="report-tardy-count">0 أيام</strong>
+                            </div>
+                            <div class="flex justify-between border-b border-gray-100 pb-1.5">
+                                <span class="text-gray-500">نسبة الانضباط المئوية:</span>
+                                <strong class="text-emerald-700 font-mono text-sm" id="report-attendance-rate">100%</strong>
+                            </div>
+                            <div class="pt-1.5 text-center">
+                                <span class="text-[10px] text-gray-400 block font-semibold">تقييم السلوك العام</span>
+                                <span class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-brand-light text-brand-dark" id="report-behavior-status">ممتاز ومبادر</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    
+                    <!-- حالة تسليم الواجبات والمشروع -->
+                    <div class="border border-gray-100 rounded-xl p-5 shadow-inner bg-gray-50/50">
+                        <h4 class="font-bold text-brand-dark text-sm border-b border-gray-200 pb-2 mb-3 flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-check text-brand-accent"></i>
+                            ثالثاً: تسليم المهام والواجبات المدرسية
+                        </h4>
+                        <div class="grid grid-cols-2 gap-4 text-center">
+                            <div class="bg-white border border-gray-100 p-3 rounded-lg flex flex-col items-center justify-center">
+                                <span class="text-[10px] text-gray-400 font-semibold block mb-1">مشروع الفترة</span>
+                                <span id="report-project-status" class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">✓ تم التسليم</span>
+                            </div>
+                            <div class="bg-white border border-gray-100 p-3 rounded-lg flex flex-col items-center justify-center">
+                                <span class="text-[10px] text-gray-400 font-semibold block mb-1">واجبات ومهمات الفترة</span>
+                                <span id="report-homework-status" class="text-xs font-bold text-red-500 bg-red-50 px-3 py-1 rounded-full">✗ لم تسلم بعد</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- التوصيات وخطة التحسين المطبقة -->
+                    <div class="border border-gray-100 rounded-xl p-5 shadow-inner bg-gray-50/50">
+                        <h4 class="font-bold text-brand-dark text-sm border-b border-gray-200 pb-2 mb-3 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-exclamation text-brand-accent"></i>
+                            رابعاً: خطة دعم المهارات وقياس الأثر
+                        </h4>
+                        <div class="text-xs space-y-2">
+                            <div>
+                                <span class="text-gray-500 block">المهارات والفاقد المعالج:</span>
+                                <p class="text-brand-dark font-medium mt-0.5" id="report-remediation-skill">لا يوجد فاقد، مستوى متميز مستقر.</p>
+                            </div>
+                            <div>
+                                <span class="text-gray-500 block">التدخل العلاجي والتمكيني المطبق:</span>
+                                <p class="text-brand-dark font-medium mt-0.5" id="report-remediation-action">إثراء معرفي وإعطاء أنشطة صعبة.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ملاحظة سلوكية ممتدة -->
+                <div class="border border-gray-100 rounded-xl p-4 bg-brand-light/30 mb-8 text-xs">
+                    <span class="font-bold text-brand-dark block mb-1">📝 ملاحظات السلوك والمواظبة العامة:</span>
+                    <p id="report-behavior-notes" class="text-gray-700 leading-relaxed italic">لا توجد ملاحظات سلبية، الطالب منضبط وخلوق جداً ويساهم بفعالية مع زملائه داخل الصف.</p>
+                </div>
+
+                <!-- ذيل التقرير والتواقيع الثلاثي المتناسق -->
+                <div class="grid grid-cols-3 gap-4 text-center text-xs text-brand-dark font-bold border-t-2 border-dashed border-gray-200 pt-6">
+                    <div>
+                        <p>رائد / معلم الصف</p>
+                        <p id="report-teacher-lbl" class="text-brand-accent mt-1">أحمد بن محمد</p>
+                        <p class="text-[9px] text-gray-400 font-normal mt-1">التوقيع: ..........................</p>
+                    </div>
+                    <div class="flex flex-col items-center justify-center">
+                        <div class="w-12 h-12 rounded-full border-2 border-brand-accent flex items-center justify-center text-brand-accent text-[8px] rotate-12 bg-white font-extrabold">
+                            ختم المدرسة
+                        </div>
+                    </div>
+                    <div>
+                        <p>قائد المدرسة</p>
+                        <p id="report-principal-lbl" class="text-brand-accent mt-1">خالد بن عبد الله</p>
+                        <p class="text-[9px] text-gray-400 font-normal mt-1">التوقيع: ..........................</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- الورقة الخامسة: تقرير تسليم المشاريع والواجبات الإحصائي -->
+        <div id="tab-tasks-report" class="tab-content bg-white rounded-xl shadow-md border border-gray-100 p-6 mb-6 hidden">
+            <div class="border-b border-gray-100 pb-4 mb-6">
+                <h3 class="font-bold text-brand-dark text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-chart-pie text-brand-accent"></i>
+                    تقرير إحصائي لمعدلات تسليم المشاريع والواجبات المدرسية
+                </h3>
+                <p class="text-xs text-gray-500 mt-1">يعرض هذا التقرير نسب التزام طلاب الصف بتسليم التكليفات والمهام المطلوبة لدعم اتخاذ القرار وتوجيه الدعم الأكاديمي.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- بطاقة إحصاء المشروع -->
+                <div class="bg-brand-light border border-green-100 rounded-xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="font-bold text-brand-dark text-base">تسليم مشروع الفترة</span>
+                            <span class="bg-emerald-100 text-brand-dark text-xs font-bold px-2 py-1 rounded-lg" id="project-percentage-lbl">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden mb-4">
+                            <div id="project-progress-bar" class="bg-emerald-600 h-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-600">
+                        <span>الطلاب المسلمين: <strong class="text-emerald-700" id="project-delivered-count">0</strong></span>
+                        <span>غير المسلمين: <strong class="text-red-600" id="project-pending-count">0</strong></span>
+                    </div>
+                </div>
+
+                <!-- بطاقة إحصاء الواجبات -->
+                <div class="bg-brand-light border border-green-100 rounded-xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="font-bold text-brand-dark text-base">تسليم واجبات الفترة</span>
+                            <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded-lg" id="homework-percentage-lbl">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 h-4 rounded-full overflow-hidden mb-4">
+                            <div id="homework-progress-bar" class="bg-blue-600 h-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-600">
+                        <span>الطلاب المسلمين: <strong class="text-blue-700" id="homework-delivered-count">0</strong></span>
+                        <span>غير المسلمين: <strong class="text-red-600" id="homework-pending-count">0</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- جدول فرز تفصيلي لحالة الأعمال -->
+            <div class="overflow-x-auto w-full border border-gray-100 rounded-lg">
+                <table class="w-full text-right border-collapse text-sm">
+                    <thead>
+                        <tr class="bg-gray-50 text-brand-dark border-b border-gray-100">
+                            <th class="py-3 px-4 font-bold">اسم الطالب</th>
+                            <th class="py-3 px-4 font-bold text-center">حالة تسليم المشروع</th>
+                            <th class="py-3 px-4 font-bold text-center">حالة تسليم الواجبات</th>
+                            <th class="py-3 px-4 font-bold text-center">مؤشر الالتزام الكلي</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasks-report-table-body" class="divide-y divide-gray-50">
+                        <!-- تعبأ ديناميكياً -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- الورقة السادسة: دليل المعادلات والتصميم في إكسل الفعلي -->
+        <div id="tab-instructions" class="tab-content bg-white rounded-xl shadow-md border border-gray-100 p-6 mb-6 hidden">
+            <h3 class="font-bold text-brand-dark text-lg mb-4 flex items-center gap-2 border-b border-gray-100 pb-2">
+                <i class="fa-solid fa-code text-brand-accent"></i>
+                دليلك المهني لبناء هذا الملف المتميز على تطبيق Microsoft Excel المكتبي
+            </h3>
+            
+            <p class="text-sm text-gray-600 mb-6 leading-relaxed">
+                لتطبيق نفس هذا الملف الذكي والتحكم في درجة التحريري وسجل المواظبة بسلاسة تامة، قم بفتح ملف إكسل فارغ ورتب الخلايا والمعادلات بنفس التفصيل الفني المكتوب تالياً:
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- تثبيت أوزان التحكم بالفترات -->
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-5">
+                    <h4 class="font-bold text-brand-dark text-base mb-3 flex items-center gap-2">
+                        <span class="bg-brand-accent text-brand-dark w-6 h-6 rounded-full flex items-center justify-center text-xs">١</span>
+                        تثبيت الدرجة القصوى (الخلايا المرجعية)
+                    </h4>
+                    <p class="text-xs text-gray-500 mb-3">حدد الخلايا العلوية لحساب المجموع التلقائي بدلاً من كتابة الدرجات يدوياً في كل صيغة:</p>
+                    <ul class="space-y-2 text-xs text-gray-700">
+                        <li class="flex justify-between border-b border-gray-100 pb-1">
+                            <strong>خلية الدرجة القصوى للشفهي:</strong>
+                            <span class="bg-white px-2 py-0.5 rounded border font-mono">C1 = 20</span>
+                        </li>
+                        <li class="flex justify-between border-b border-gray-100 pb-1">
+                            <strong>خلية الدرجة القصوى للتحريري:</strong>
+                            <span class="bg-white px-2 py-0.5 rounded border font-mono">C2 = 80</span>
+                        </li>
+                    </ul>
+                    <p class="text-xs text-brand-medium font-semibold mt-3">💡 غير القيمة بداخل الخلية C2 في أي وقت وسيتكيف الملف تلقائياً بالكامل.</p>
+                </div>
+
+                <!-- الهيكل الأساسي للرصد ومواقع الخلايا -->
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-5">
+                    <h4 class="font-bold text-brand-dark text-base mb-3 flex items-center gap-2">
+                        <span class="bg-brand-accent text-brand-dark w-6 h-6 rounded-full flex items-center justify-center text-xs">٢</span>
+                        رؤوس الأعمدة وبداية الرصد (الصف 5)
+                    </h4>
+                    <p class="text-xs text-gray-500 mb-3">ابدأ جدول رصد الطلاب من الصف الخامس ليكون مريحاً ومفصولاً:</p>
+                    <div class="grid grid-cols-6 gap-1 text-[10px] text-center font-bold">
+                        <div class="bg-brand-dark text-white p-2 rounded">اسم الطالب (A5)</div>
+                        <div class="bg-brand-dark text-white p-2 rounded">الشفهي (B5)</div>
+                        <div class="bg-brand-dark text-white p-2 rounded">التحريري (C5)</div>
+                        <div class="bg-brand-dark text-white p-2 rounded">المجموع (D5)</div>
+                        <div class="bg-brand-dark text-white p-2 rounded">النسبة (E5)</div>
+                        <div class="bg-brand-dark text-white p-2 rounded">التقدير (F5)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الصيغ والمعادلات الاحترافية المباشرة للنسخ -->
+            <div class="mt-6">
+                <h4 class="font-bold text-brand-dark text-base mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-calculator text-brand-accent"></i>
+                    الصيغ الذهبية الجاهزة للنسخ (اكتبها في السطر الأول للطلاب واسحب للأسفل)
+                </h4>
+                
+                <div class="space-y-4">
+                    <!-- المجموع الكلي -->
+                    <div class="bg-brand-light border border-green-100 rounded-lg p-4">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-2">
+                            <span class="font-bold text-brand-dark text-sm">١. معادلة حساب المجموع الكلي في الخلية (D5)</span>
+                            <button onclick="copyToClipboard('=SUM(B5:C5)')" class="bg-brand-medium text-white hover:bg-brand-dark px-2.5 py-1 rounded text-xs transition flex items-center gap-1">
+                                <i class="fa-regular fa-copy"></i> نسخ المعادلة
+                            </button>
+                        </div>
+                        <code class="block bg-white p-2.5 rounded border border-green-200 font-mono text-xs text-left" dir="ltr">=SUM(B5:C5)</code>
+                        <span class="text-[10px] text-gray-500 mt-1 block">تقوم بجمع درجات الشفهي والتحريري للطالب الأول تلقائياً.</span>
+                    </div>
+
+                    <!-- معادلة المجموع النهائي بعد التحسين -->
+                    <div class="bg-brand-light border border-green-100 rounded-lg p-4">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-2">
+                            <span class="font-bold text-brand-dark text-sm">٢. معادلة المجموع النهائي بعد التحسين (الخلية I5)</span>
+                            <button onclick="copyToClipboard('=IF(F5<>&quot;&quot;; MAX(D5; F5); D5)')" class="bg-brand-medium text-white hover:bg-brand-dark px-2.5 py-1 rounded text-xs transition flex items-center gap-1">
+                                <i class="fa-regular fa-copy"></i> نسخ المعادلة
+                            </button>
+                        </div>
+                        <code class="block bg-white p-2.5 rounded border border-green-200 font-mono text-xs text-left" dir="ltr">=IF(F5<>""; MAX(D5; F5); D5)</code>
+                        <span class="text-[10px] text-gray-500 mt-1 block">تقارن المجموع الأصلي في الخلية D5 بـ "درجة التحسين" في الخلية F5 وتختار الأعلى لتحديث النتائج تلقائياً في ملف Excel.</span>
+                    </div>
+
+                    <!-- النسبة المئوية الذكية -->
+                    <div class="bg-brand-light border border-green-100 rounded-lg p-4">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-2">
+                            <span class="font-bold text-brand-dark text-sm">٣. معادلة النسبة المئوية الموزونة بالخلايا المرجعية في الخلية (J5)</span>
+                            <button onclick="copyToClipboard('=I5/($C$1+$C$2)')" class="bg-brand-medium text-white hover:bg-brand-dark px-2.5 py-1 rounded text-xs transition flex items-center gap-1">
+                                <i class="fa-regular fa-copy"></i> نسخ المعادلة
+                            </button>
+                        </div>
+                        <code class="block bg-white p-2.5 rounded border border-green-200 font-mono text-xs text-left" dir="ltr">=I5 / ($C$1 + $C$2)</code>
+                        <span class="text-[10px] text-gray-500 mt-1 block">تنسيق الخلية كـ "نسبة مئوية %" ضروري. علامة الدوران ($) تمنع تغير خلايا التحكم عند سحب الصيغة للأسفل.</span>
+                    </div>
+
+                    <!-- التقديرات والتحسين المدمجة -->
+                    <div class="bg-brand-light border border-green-100 rounded-lg p-4">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-2">
+                            <span class="font-bold text-brand-dark text-sm">٤. معادلة تحديد التقدير النهائي والتحذير المباشر في الخلية (K5)</span>
+                            <div class="flex gap-2">
+                                <button onclick="copyToClipboard('=IF(J5>=0.9; &quot;ممتاز&quot;; IF(J5>=0.8; &quot;جيد جداً&quot;; IF(J5>=0.7; &quot;جيد&quot;; IF(J5>=0.6; &quot;مقبول&quot;; &quot;ضعيف - مستهدف بالخطة العلاجية&quot;))))')" class="bg-brand-medium text-white hover:bg-brand-dark px-2.5 py-1 rounded text-xs transition flex items-center gap-1">
+                                    <i class="fa-regular fa-copy"></i> نسخة الفاصلة المنقوطة ( ; )
+                                </button>
+                                <button onclick="copyToClipboard('=IF(J5>=0.9, &quot;ممتاز&quot;, IF(J5>=0.8, &quot;جيد جداً&quot;, IF(J5>=0.7, &quot;جيد&quot;, IF(J5>=0.6, &quot;مقبول&quot;, &quot;ضعيف - مستهدف بالخطة العلاجية&quot;))))')" class="bg-brand-medium text-white hover:bg-brand-dark px-2.5 py-1 rounded text-xs transition flex items-center gap-1">
+                                    <i class="fa-regular fa-copy"></i> نسخة الفاصلة العادية ( , )
+                                </button>
+                            </div>
+                        </div>
+                        <code class="block bg-white p-2.5 rounded border border-green-200 font-mono text-xs text-left whitespace-pre-wrap" dir="ltr">=IF(J5>=0.9; "ممتاز"; IF(J5>=0.8; "جيد جداً"; IF(J5>=0.7; "جيد"; IF(J5>=0.6; "مقبول"; "ضعيف - مستهدف بالخطة العلاجية"))))</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- واجهة استيراد الأسماء المتعددة (Modal) -->
+    <div id="import-modal" class="no-print fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-xl shadow-2xl border border-gray-100 max-w-lg w-full m-4 overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="bg-brand-dark text-white p-4 flex justify-between items-center">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-file-import text-brand-accent"></i>
+                    استيراد أسماء الطلاب دفعة واحدة (نسخ ولصق)
+                </h3>
+                <button onclick="closeImportModal()" class="text-white/85 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <p class="text-xs text-gray-500 mb-3 leading-relaxed">
+                    قم بنسخ قائمة الأسماء من أي ملف آخر (Excel، نظام نور، Word) ثم الصقها في الحقل أدناه. تأكد من أن كل اسم يقع في <strong>سطر مستقل</strong>.
+                </p>
+                <textarea id="pasted-names" rows="8" placeholder="أحمد بن محمد العتيبي&#10;خالد بن عبد الله الشهري&#10;ياسر بن صالح الدوسري" class="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-medium outline-none font-sans leading-relaxed resize-none bg-gray-50 focus:bg-white transition"></textarea>
+                
+                <div class="mt-4 bg-brand-light p-3 rounded-lg border border-green-100">
+                    <span class="block text-xs font-semibold text-brand-dark mb-2">طريقة الاستيراد:</span>
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-2 text-xs text-gray-750 cursor-pointer">
+                            <input type="radio" name="import-mode" value="replace" checked class="text-brand-medium focus:ring-brand-medium">
+                            <span>استبدال كافة الأسماء الحالية</span>
+                        </label>
+                        <label class="flex items-center gap-2 text-xs text-gray-750 cursor-pointer">
+                            <input type="radio" name="import-mode" value="append" class="text-brand-medium focus:ring-brand-medium">
+                            <span>إضافة أسماء جديدة بعد الحالية</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 p-4 border-t border-gray-100 flex justify-end gap-2">
+                <button onclick="closeImportModal()" class="px-4 py-2 border border-gray-300 rounded-lg text-xs font-bold text-gray-650 hover:bg-gray-100 transition">إلغاء</button>
+                <button onclick="importNames()" class="px-4 py-2 bg-brand-medium hover:bg-brand-dark text-white rounded-lg text-xs font-bold transition">استيراد الآن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- واجهة شهادة شكر وتقدير تفاعلية وقابلة للطباعة -->
+    <div id="certificate-modal" class="no-print fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-xl shadow-2xl max-w-4xl w-full m-4 overflow-hidden transform scale-95 transition-transform duration-300 flex flex-col max-h-[90vh]">
+            <!-- لوحة التحكم بالشهادة -->
+            <div class="bg-brand-dark text-white p-4 flex flex-wrap justify-between items-center gap-3 no-print-cert">
+                <h3 class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-award text-brand-accent text-lg"></i>
+                    تخصيص وطباعة شهادة التفوق والتميز
+                </h3>
+                <div class="flex gap-2">
+                    <button onclick="printCert()" class="bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold px-4 py-1.5 rounded-lg transition text-xs flex items-center gap-1.5 shadow-md">
+                        <i class="fa-solid fa-print"></i> طباعة الشهادة الآن
+                    </button>
+                    <button onclick="closeCertificate()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                        إغلاق النافذة
+                    </button>
+                </div>
+            </div>
+            
+            <!-- حقول التخصيص الفوري -->
+            <div class="bg-gray-50 border-b border-gray-100 p-4 grid grid-cols-2 md:grid-cols-4 gap-3 no-print-cert text-xs">
+                <div>
+                    <label class="block text-gray-600 mb-1 font-semibold">اسم المدرسة</label>
+                    <input type="text" id="cert-school-input" value="مدرسة التميز النموذجية" oninput="updateCertText()" class="w-full border border-gray-300 rounded px-2 py-1 outline-none focus:ring-1 focus:ring-brand-medium">
+                </div>
+                <div>
+                    <label class="block text-gray-600 mb-1 font-semibold">المادة الدراسية</label>
+                    <input type="text" id="cert-subject-input" value="لغتي الجميلة" oninput="updateCertText()" class="w-full border border-gray-300 rounded px-2 py-1 outline-none focus:ring-1 focus:ring-brand-medium">
+                </div>
+                <div>
+                    <label class="block text-gray-600 mb-1 font-semibold">اسم معلم المادة</label>
+                    <input type="text" id="cert-teacher-input" value="أحمد بن محمد" oninput="updateCertText()" class="w-full border border-gray-300 rounded px-2 py-1 outline-none focus:ring-1 focus:ring-brand-medium">
+                </div>
+                <div>
+                    <label class="block text-gray-600 mb-1 font-semibold">اسم قائد المدرسة</label>
+                    <input type="text" id="cert-principal-input" value="خالد بن عبد الله" oninput="updateCertText()" class="w-full border border-gray-300 rounded px-2 py-1 outline-none focus:ring-1 focus:ring-brand-medium">
+                </div>
+            </div>
+
+            <!-- لوحة الشهادة الفعلية (المستهدفة بالطباعة) -->
+            <div class="p-6 overflow-y-auto flex-grow bg-gray-100 flex items-center justify-center">
+                <div id="cert-card-container" class="bg-[#fcfaf2] border-[12px] border-double border-brand-dark p-8 md:p-12 w-full max-w-3xl aspect-[1.414/1] relative shadow-lg rounded-sm text-center flex flex-col justify-between overflow-hidden">
+                    
+                    <!-- إطار وزخارف إضافية فخمة -->
+                    <div class="absolute inset-2 border border-brand-accent/40 pointer-events-none"></div>
+                    <div class="absolute top-4 right-4 w-12 h-12 border-t-2 border-r-2 border-brand-accent/70 pointer-events-none"></div>
+                    <div class="absolute top-4 left-4 w-12 h-12 border-t-2 border-l-2 border-brand-accent/70 pointer-events-none"></div>
+                    <div class="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-brand-accent/70 pointer-events-none"></div>
+                    <div class="absolute bottom-4 left-4 w-12 h-12 border-b-2 border-l-2 border-brand-accent/70 pointer-events-none"></div>
+
+                    <!-- الترويسة العلوية للشهادة -->
+                    <div class="flex justify-between items-start text-[10px] md:text-xs text-brand-dark font-bold relative z-10">
+                        <div class="text-right leading-relaxed">
+                            <p>المملكة العربية السعودية</p>
+                            <p>وزارة التعليم</p>
+                            <p id="cert-school-lbl">مدرسة التميز النموذجية</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-brand-accent text-3xl md:text-4xl mb-1">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </div>
+                        </div>
+                        <div class="text-left leading-relaxed">
+                            <p>العام الدراسي: ١٤٤٧ هـ</p>
+                            <p>مستوى التميز الأكاديمي</p>
+                        </div>
+                    </div>
+
+                    <!-- متن الشهادة الرئيسي -->
+                    <div class="my-6 relative z-10">
+                        <h2 class="text-2xl md:text-3xl font-extrabold text-brand-dark tracking-wide mb-4 font-serif">شـهـادة شـكـر وتـقـديـر</h2>
+                        <p class="text-xs md:text-sm text-gray-600 leading-relaxed mb-4">
+                            يسر إدارة المدرسة ومعلم المادة أن يتقدما بخالص الشكر والتقدير وجميل العرفان للطالب المتميز البطل:
+                        </p>
+                        <h3 id="cert-student-name-lbl" class="text-2xl md:text-3xl font-black text-brand-accent my-3 md:my-5 drop-shadow-sm border-b-2 border-dashed border-brand-accent/40 pb-2 inline-block px-8">
+                            اسم الطالب هنا
+                        </h3>
+                        <p class="text-xs md:text-sm text-gray-700 leading-relaxed max-w-xl mx-auto mt-2">
+                            نظير تفوقه الدراسي الباهر وحصوله على تقدير <span class="font-extrabold text-brand-dark">ممتاز 🌟</span> في مادة <span id="cert-subject-lbl" class="font-bold text-brand-medium">لغتي الجميلة</span> خلال الفترة الدراسية، متمنين له دوام التوفيق والنجاح وصعود قمم العلم.
+                        </p>
+                    </div>
+
+                    <!-- التوقيعات والختام بالتوزيع المناسب (ثنائي + الختم) -->
+                    <div class="grid grid-cols-3 gap-2 text-[10px] md:text-xs text-brand-dark font-bold mt-4 relative z-10">
+                        <div class="text-center">
+                            <p>معلم المادة</p>
+                            <p id="cert-teacher-lbl" class="text-brand-accent font-semibold mt-1">أحمد بن محمد</p>
+                        </div>
+                        <div class="text-center flex flex-col items-center justify-center">
+                            <div class="w-10 h-10 rounded-full border border-brand-accent/50 flex items-center justify-center text-brand-accent text-[8px] rotate-12 bg-white font-extrabold">
+                                الختم الرسمي
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <p>قائد المدرسة</p>
+                            <p id="cert-principal-lbl" class="text-brand-accent font-semibold mt-1">خالد بن عبد الله</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- واجهة منبثقة بسيطة لتنبيهات النسخ -->
+    <div id="toast" class="no-print fixed bottom-5 left-5 bg-brand-dark border border-brand-accent text-white px-5 py-3 rounded-xl shadow-2xl opacity-0 transform translate-y-2 pointer-events-none transition duration-300 z-50 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-brand-accent"></i>
+        <span id="toast-text">تم النسخ بنجاح!</span>
+    </div>
+
+    <!-- واجهة التأكيد المخصصة (Custom Dialog) -->
+    <div id="confirm-modal" class="no-print fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-xl shadow-2xl border border-gray-100 max-w-md w-full m-4 overflow-hidden transform scale-95 transition-transform duration-300">
+            <div class="p-6 text-center">
+                <div class="bg-amber-100 text-amber-600 w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 class="font-bold text-lg text-brand-dark mb-2" id="confirm-title">تأكيد الإجراء</h3>
+                <p class="text-sm text-gray-500 mb-6 leading-relaxed" id="confirm-message">هل أنت متأكد من رغبتك في المتابعة؟</p>
+                <div class="flex justify-center gap-3">
+                    <button id="confirm-cancel-btn" class="px-5 py-2 border border-gray-300 rounded-lg text-xs font-bold text-gray-650 hover:bg-gray-100 transition">إلغاء</button>
+                    <button id="confirm-ok-btn" class="px-5 py-2 bg-brand-dark hover:bg-brand-medium text-white rounded-lg text-xs font-bold transition">تأكيد الإجراء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // مصفوفة البيانات الأولية والافتراضية للطلاب
+        const defaultStudents = [
+            { id: 1, name: "أحمد بن عبد الرحمن الشهري", oral: 18, written: 72, skill: "مستقر ومتميز في المهارات الأساسية", action: "تعزيز التفوق وإثراء معرفي", postGrade: null, projectSubmitted: true, homeworkSubmitted: true, absenceCount: 0, tardyCount: 0, behaviorStatus: "ممتاز ومبادر", behaviorNotes: "طالب قيادي، نشط جداً في الحصص ومبادر دائماً للمشاركة." },
+            { id: 2, name: "محمد بن فهد العتيبي", oral: 14, written: 42, skill: "صعوبة في تطبيق القواعد الإملائية والقرائية", action: "أوراق عمل إضافية مركزة وحل تمارين يومية", postGrade: 75, projectSubmitted: false, homeworkSubmitted: true, absenceCount: 2, tardyCount: 1, behaviorStatus: "متعاون وملتزم", behaviorNotes: "يتحسن سلوكياً، متعاون مع زملائه في المهام الجماعية." },
+            { id: 3, name: "سارة بنت خالد الحربي", oral: 20, written: 76, skill: "مستوى متقدم واستيعاب سريع ومثالي", action: "تكليف بأنشطة قيادية وإثرائية", postGrade: null, projectSubmitted: true, homeworkSubmitted: true, absenceCount: 0, tardyCount: 0, behaviorStatus: "ممتاز ومبادر", behaviorNotes: "تؤدي واجباتها بدقة استثنائية، متميزة خلقاً وعلماً." },
+            { id: 4, name: "خالد بن صالح الدوسري", oral: 11, written: 32, skill: "بطء في مهارات العمليات الرياضية واستنتاج النواتج", action: "حصص دعم علاجية مخصصة ومتابعة تفاعلية مستمرة", postGrade: 68, projectSubmitted: false, homeworkSubmitted: false, absenceCount: 4, tardyCount: 3, behaviorStatus: "يحتاج توجيه سلوكي", behaviorNotes: "كثير التشتت والتحدث الجانبي، يحتاج لجلوسه بالصف الأول وتوجيه مستمر." },
+            { id: 5, name: "ريم بنت عبد الله القحطاني", oral: 19, written: 65, skill: "فهم جيد للمادة وتحتاج لتدريب إضافي لتمكين المفاهيم", action: "توجيه أسئلة مخصصة وتعزيز ثقة", postGrade: null, projectSubmitted: true, homeworkSubmitted: false, absenceCount: 1, tardyCount: 0, behaviorStatus: "هادئ ومستقر", behaviorNotes: "طالبة هادئة ومنضبطة، وتؤدي الأعمال الفردية بجودة." }
+        ];
+
+        let students = [];
+        let onConfirmSuccess = null;
+
+        // دالة لعرض رسالة التأكيد المخصصة
+        function showConfirmDialog(title, message, onSuccess) {
+            const modal = document.getElementById('confirm-modal');
+            const inner = modal.querySelector('.transform');
+            document.getElementById('confirm-title').innerText = title;
+            document.getElementById('confirm-message').innerText = message;
+            onConfirmSuccess = onSuccess;
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                inner.classList.remove('scale-95');
+                inner.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeConfirmDialog() {
+            const modal = document.getElementById('confirm-modal');
+            const inner = modal.querySelector('.transform');
+            modal.classList.add('opacity-0');
+            inner.classList.remove('scale-100');
+            inner.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmDialog);
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            if (onConfirmSuccess) onConfirmSuccess();
+            closeConfirmDialog();
+        });
+
+        function openImportModal() {
+            const modal = document.getElementById('import-modal');
+            const inner = modal.querySelector('.transform');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                inner.classList.remove('scale-95');
+                inner.classList.add('scale-100');
+            }, 10);
+            document.getElementById('pasted-names').value = '';
+            document.getElementById('pasted-names').focus();
+        }
+
+        function closeImportModal() {
+            const modal = document.getElementById('import-modal');
+            const inner = modal.querySelector('.transform');
+            modal.classList.add('opacity-0');
+            inner.classList.remove('scale-100');
+            inner.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // استيراد الأسماء دفعة واحدة
+        function importNames() {
+            const text = document.getElementById('pasted-names').value;
+            const mode = document.querySelector('input[name="import-mode"]:checked').value;
+            
+            const nameList = text.split('\n')
+                .map(name => name.trim())
+                .filter(name => name.length > 0);
+
+            if (nameList.length === 0) {
+                showToast("الرجاء إدخال اسم واحد على الأقل للاستيراد!");
+                return;
+            }
+
+            let maxId = mode === 'append' && students.length > 0 ? Math.max(...students.map(s => s.id)) : 0;
+            
+            const importedStudents = nameList.map((name, index) => {
+                return {
+                    id: maxId + index + 1,
+                    name: name,
+                    oral: 0,
+                    written: 0,
+                    skill: "يحتاج إلى تقييم المهارات وفحص نقاط الفقد التعليمي",
+                    action: "مراجعة دورية وتوزيع أوراق عمل مخصصة للمراجعة والتمكين",
+                    postGrade: null,
+                    projectSubmitted: false,
+                    homeworkSubmitted: false,
+                    absenceCount: 0,
+                    tardyCount: 0,
+                    behaviorStatus: "هادئ ومستقر",
+                    behaviorNotes: "طالب منضم حديثاً للسجل، جارٍ رصد مواظبته وسلوكه صفيّاً."
+                };
+            });
+
+            if (mode === 'replace') {
+                students = importedStudents;
+            } else {
+                students = [...students, ...importedStudents];
+            }
+
+            calculateAllGrades();
+            closeImportModal();
+            showToast(`تم استيراد ${nameList.length} طالب/ـة بنجاح!`);
+        }
+
+        // تحميل البيانات من الذاكرة المحلية أو استخدام الافتراضية
+        function loadOrCreateData() {
+            const savedData = localStorage.getItem('grade_tracker_students');
+            if (savedData) {
+                try {
+                    students = JSON.parse(savedData);
+                    students.forEach(s => {
+                        if (s.absenceCount === undefined) s.absenceCount = 0;
+                        if (s.tardyCount === undefined) s.tardyCount = 0;
+                        if (s.behaviorStatus === undefined) s.behaviorStatus = "هادئ ومستقر";
+                        if (s.behaviorNotes === undefined) s.behaviorNotes = "مستقر السلوك.";
+                    });
+                } catch(e) {
+                    students = [...defaultStudents];
+                }
+            } else {
+                students = [...defaultStudents];
+            }
+            
+            const savedMaxOral = localStorage.getItem('grade_tracker_max_oral');
+            const savedMaxWritten = localStorage.getItem('grade_tracker_max_written');
+            const savedPeriod = localStorage.getItem('grade_tracker_period');
+            
+            if (savedMaxOral) document.getElementById('max-oral').value = savedMaxOral;
+            if (savedMaxWritten) document.getElementById('max-written').value = savedMaxWritten;
+            if (savedPeriod) document.getElementById('period-selector').value = savedPeriod;
+
+            updatePeriodLabel();
+            updateReportSignatures();
+            updateCertText();
+            calculateAllGrades();
+        }
+
+        // حفظ مستمر للتغيرات لحماية جهد المعلم
+        function saveData() {
+            localStorage.setItem('grade_tracker_students', JSON.stringify(students));
+            localStorage.setItem('grade_tracker_max_oral', document.getElementById('max-oral').value);
+            localStorage.setItem('grade_tracker_max_written', document.getElementById('max-written').value);
+            localStorage.setItem('grade_tracker_period', document.getElementById('period-selector').value);
+        }
+
+        // تحديث نص الفترة التدريسية المحددة
+        function updatePeriodLabel() {
+            const period = document.getElementById('period-selector').value;
+            document.getElementById('print-current-period-lbl').innerText = `الفترة المحددة: ${period}`;
+            saveData();
+            const reportPeriodLbl = document.getElementById('report-period-name');
+            if (reportPeriodLbl) reportPeriodLbl.innerText = period;
+        }
+
+        // تحديث أسماء التواقيع والبيانات الإدارية التفاعلية في التقرير الشامل
+        function updateReportSignatures() {
+            const schoolInput = document.getElementById('report-school-input').value || '................';
+            const teacherInput = document.getElementById('report-teacher-input').value || '................';
+            const principalInput = document.getElementById('report-principal-input').value || '................';
+
+            document.getElementById('report-school-name').innerText = schoolInput;
+            document.getElementById('report-teacher-lbl').innerText = teacherInput;
+            document.getElementById('report-principal-lbl').innerText = principalInput;
+        }
+
+        // إعادة الحساب الشامل لجميع الطلاب والتقديرات والنسب المئوية
+        function calculateAllGrades() {
+            const maxOral = parseFloat(document.getElementById('max-oral').value) || 0;
+            const maxWritten = parseFloat(document.getElementById('max-written').value) || 0;
+            const totalMax = maxOral + maxWritten;
+
+            document.getElementById('total-max-lbl').innerText = totalMax;
+
+            let sumOfPercentages = 0;
+            let countForAverage = 0;
+            let under100Count = 0;
+            let excellentCount = 0;
+
+            students.forEach(student => {
+                const originalTotal = student.oral + student.written;
+                let finalTotal = originalTotal;
+                
+                if (student.postGrade !== null && student.postGrade !== undefined && student.postGrade !== '') {
+                    finalTotal = Math.max(originalTotal, parseFloat(student.postGrade) || 0);
+                }
+
+                const percentage = totalMax > 0 ? (finalTotal / totalMax) * 100 : 0;
+                sumOfPercentages += percentage;
+                countForAverage++;
+
+                // التعديل التربوي: الطالب المستحق للتحسين هو كل طالب حصل على أقل من الدرجة الكاملة (100%)
+                if (finalTotal < totalMax) {
+                    under100Count++;
+                }
+
+                if (percentage >= 80) {
+                    excellentCount++;
+                }
+            });
+
+            const classAvg = countForAverage > 0 ? (sumOfPercentages / countForAverage) : 0;
+            document.getElementById('stat-total-students').innerText = students.length;
+            document.getElementById('stat-class-average').innerText = classAvg.toFixed(0) + '%';
+            document.getElementById('stat-remediation-count').innerText = `${under100Count} طلاب`;
+            document.getElementById('stat-excellent-count').innerText = `${excellentCount} طلاب`;
+
+            const badge = document.getElementById('remediation-badge');
+            if (under100Count > 0) {
+                badge.innerText = under100Count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            saveData();
+            renderStudentsTable();
+            renderRemediationTable();
+            renderBehaviorTable();
+            renderTasksReport();
+            updateReportStudentSelector();
+        }
+
+        // عرض جدول رصد الدرجات (الورقة الأولى)
+        function renderStudentsTable() {
+            const maxOral = parseFloat(document.getElementById('max-oral').value) || 0;
+            const maxWritten = parseFloat(document.getElementById('max-written').value) || 0;
+            const totalMax = maxOral + maxWritten;
+            const tbody = document.getElementById('students-table-body');
+            tbody.innerHTML = '';
+
+            students.forEach((student, index) => {
+                const originalTotal = student.oral + student.written;
+                let finalTotal = originalTotal;
+                let isImproved = false;
+
+                if (student.postGrade !== null && student.postGrade !== undefined && student.postGrade !== '') {
+                    const postVal = parseFloat(student.postGrade) || 0;
+                    if (postVal > originalTotal) {
+                        finalTotal = postVal;
+                        isImproved = true;
+                    }
+                }
+
+                const percentage = totalMax > 0 ? (finalTotal / totalMax) * 100 : 0;
+                let grade = '';
+                let alertClass = '';
+
+                if (percentage >= 90) grade = 'ممتاز';
+                else if (percentage >= 80) grade = 'جيد جداً';
+                else if (percentage >= 70) grade = 'جيد';
+                else if (percentage >= 60) grade = 'مقبول';
+                else {
+                    grade = 'ضعيف';
+                    alertClass = 'bg-red-50/70 hover:bg-red-100/70 transition';
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = `${alertClass} hover:bg-gray-50 border-b border-gray-100 transition duration-150 text-sm`;
+                tr.innerHTML = `
+                    <td class="py-3 px-3 text-center border-l border-gray-100 font-bold">${index + 1}</td>
+                    <td class="py-3 px-3 font-semibold text-brand-dark border-l border-gray-100">
+                        <input type="text" value="${student.name}" onchange="updateStudentField(${student.id}, 'name', this.value)" class="w-full bg-transparent outline-none focus:bg-white focus:ring-1 focus:ring-brand-medium rounded px-1.5 py-1">
+                    </td>
+                    <td class="py-3 px-3 text-center border-l border-gray-100">
+                        <input type="number" min="0" max="${maxOral}" value="${student.oral}" onchange="updateStudentField(${student.id}, 'oral', this.value)" class="w-16 border border-gray-200 rounded text-center py-1 font-semibold focus:border-brand-medium outline-none">
+                    </td>
+                    <td class="py-3 px-3 text-center border-l border-gray-100">
+                        <input type="number" min="0" max="${maxWritten}" value="${student.written}" onchange="updateStudentField(${student.id}, 'written', this.value)" class="w-16 border border-gray-200 rounded text-center py-1 font-semibold focus:border-brand-medium outline-none">
+                    </td>
+                    <td class="py-3 px-3 text-center font-bold border-l border-gray-100 text-gray-500 font-mono">${originalTotal}</td>
+                    <td class="py-3 px-3 text-center border-l border-gray-100">
+                        ${originalTotal < totalMax ? `
+                            <input type="number" min="0" max="${totalMax}" value="${student.postGrade !== null ? student.postGrade : ''}" placeholder="رصد" onchange="updateStudentField(${student.id}, 'postGrade', this.value)" class="w-20 border border-amber-300 rounded text-center py-1 font-bold text-amber-700 bg-amber-50 focus:border-brand-medium outline-none">
+                        ` : '<span class="text-xs text-emerald-600 font-bold">كاملة ✓</span>'}
+                    </td>
+                    <td class="py-3 px-3 text-center border-l border-gray-100">
+                        <input type="checkbox" ${student.projectSubmitted ? 'checked' : ''} onchange="updateStudentField(${student.id}, 'projectSubmitted', this.checked)" class="w-4 h-4 text-brand-medium rounded focus:ring-brand-medium focus:ring-2">
+                    </td>
+                    <td class="py-3 px-3 text-center border-l border-gray-100">
+                        <input type="checkbox" ${student.homeworkSubmitted ? 'checked' : ''} onchange="updateStudentField(${student.id}, 'homeworkSubmitted', this.checked)" class="w-4 h-4 text-brand-medium rounded focus:ring-brand-medium focus:ring-2">
+                    </td>
+                    <td class="py-3 px-3 text-center border-l border-gray-100 font-extrabold text-brand-dark font-mono">
+                        <span class="flex items-center justify-center gap-1">
+                            ${finalTotal}
+                            ${isImproved ? '<span class="text-[10px] text-emerald-600 font-bold bg-green-100 px-1.5 py-0.5 rounded-full">📈 تحسن</span>' : ''}
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-center border-l border-gray-100 font-bold text-gray-600 font-mono">${percentage.toFixed(0)}%</td>
+                    <td class="py-3 px-3 text-center border-l border-gray-100 font-bold text-brand-dark">
+                        <div class="flex flex-col items-center gap-1">
+                            <span>${grade}</span>
+                            ${percentage >= 90 ? `
+                                <button onclick="openCertificate('${student.name}')" class="text-[10px] bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold px-2 py-0.5 rounded transition flex items-center gap-1 shadow-sm mt-1">
+                                    🏆 الشهادة
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                    <td class="py-3 px-3 text-center no-print">
+                        <button onclick="deleteStudent(${student.id})" class="text-red-500 hover:text-red-700 transition">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // عرض الخطة العلاجية (الورقة الثانية) للطلاب الأقل من 100%
+        function renderRemediationTable() {
+            const maxOral = parseFloat(document.getElementById('max-oral').value) || 0;
+            const maxWritten = parseFloat(document.getElementById('max-written').value) || 0;
+            const totalMax = maxOral + maxWritten;
+            const tbody = document.getElementById('remediation-table-body');
+            const emptyState = document.getElementById('remediation-empty-state');
+            
+            tbody.innerHTML = '';
+
+            const remediationStudents = students.filter(s => (s.oral + s.written) < totalMax);
+
+            if (remediationStudents.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            remediationStudents.forEach((student, index) => {
+                const originalTotal = student.oral + student.written;
+                let statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600">في الانتظار</span>';
+                
+                if (student.postGrade !== null && student.postGrade !== undefined && student.postGrade !== '') {
+                    const postVal = parseFloat(student.postGrade) || 0;
+                    if (postVal >= totalMax) {
+                        statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800">تم التمكين (100%)</span>';
+                    } else if (postVal > originalTotal) {
+                        statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">تحسن مستمر</span>';
+                    }
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50 border-b border-gray-100 transition duration-150 text-xs';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-center border-l border-gray-100 font-bold">${index + 1}</td>
+                    <td class="py-3 px-4 font-bold text-brand-dark border-l border-gray-100">${student.name}</td>
+                    <td class="py-3 px-4 text-center border-l border-gray-100 font-semibold font-mono text-gray-500">${originalTotal} من ${totalMax}</td>
+                    <td class="py-3 px-4 border-l border-gray-100">
+                        <textarea onchange="updateStudentField(${student.id}, 'skill', this.value)" rows="1" class="w-full bg-transparent focus:bg-white border border-transparent focus:border-gray-300 rounded px-2 py-1 outline-none transition resize-none text-xs text-right" placeholder="حدد الفاقد التعليمي...">${student.skill || ''}</textarea>
+                    </td>
+                    <td class="py-3 px-4 border-l border-gray-100">
+                        <textarea onchange="updateStudentField(${student.id}, 'action', this.value)" rows="1" class="w-full bg-transparent focus:bg-white border border-transparent focus:border-gray-300 rounded px-2 py-1 outline-none transition resize-none text-xs text-right" placeholder="نوع الإجراء المتخذ...">${student.action || ''}</textarea>
+                    </td>
+                    <td class="py-3 px-4 text-center border-l border-gray-100">
+                        <input type="number" min="0" max="${totalMax}" value="${student.postGrade !== null ? student.postGrade : ''}" onchange="updateStudentField(${student.id}, 'postGrade', this.value)" class="w-20 border border-amber-300 rounded text-center py-1 font-bold text-amber-700 bg-amber-50 focus:border-brand-medium outline-none">
+                    </td>
+                    <td class="py-3 px-4 text-center font-bold">${statusBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // عرض ورقة السلوك والمواظبة (الورقة الثالثة)
+        function renderBehaviorTable() {
+            const tbody = document.getElementById('behavior-table-body');
+            tbody.innerHTML = '';
+
+            students.forEach((student, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50 border-b border-gray-100 transition duration-150 text-xs';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-center border-l border-gray-100 font-bold">${index + 1}</td>
+                    <td class="py-3 px-4 font-bold text-brand-dark border-l border-gray-100">${student.name}</td>
+                    <td class="py-3 px-4 text-center border-l border-gray-100">
+                        <input type="number" min="0" max="30" value="${student.absenceCount || 0}" onchange="updateStudentField(${student.id}, 'absenceCount', this.value)" class="w-16 border border-gray-200 rounded text-center py-1 font-semibold focus:border-brand-medium outline-none">
+                    </td>
+                    <td class="py-3 px-4 text-center border-l border-gray-100">
+                        <input type="number" min="0" max="30" value="${student.tardyCount || 0}" onchange="updateStudentField(${student.id}, 'tardyCount', this.value)" class="w-16 border border-gray-200 rounded text-center py-1 font-semibold focus:border-brand-medium outline-none">
+                    </td>
+                    <td class="py-3 px-4 text-center border-l border-gray-100">
+                        <select onchange="updateStudentField(${student.id}, 'behaviorStatus', this.value)" class="w-full border border-gray-200 rounded px-2 py-1 focus:border-brand-medium outline-none bg-white">
+                            <option value="ممتاز ومبادر" ${student.behaviorStatus === "ممتاز ومبادر" ? "selected" : ""}>ممتاز ومبادر</option>
+                            <option value="متعاون وملتزم" ${student.behaviorStatus === "متعاون وملتزم" ? "selected" : ""}>متعاون وملتزم</option>
+                            <option value="هادئ ومستقر" ${student.behaviorStatus === "هادئ ومستقر" ? "selected" : ""}>هادئ ومستقر</option>
+                            <option value="يحتاج توجيه سلوكي" ${student.behaviorStatus === "يحتاج توجيه سلوكي" ? "selected" : ""}>يحتاج توجيه سلوكي</option>
+                        </select>
+                    </td>
+                    <td class="py-3 px-4">
+                        <input type="text" value="${student.behaviorNotes || ''}" onchange="updateStudentField(${student.id}, 'behaviorNotes', this.value)" placeholder="أدخل الملاحظات السلوكية..." class="w-full bg-transparent focus:bg-white border border-transparent focus:border-gray-300 rounded px-2 py-1 outline-none transition text-xs">
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // تحديث الحقل المختار للفرز
+        function updateStudentField(id, field, value) {
+            const student = students.find(s => s.id === id);
+            if (student) {
+                if (field === 'oral' || field === 'written' || field === 'absenceCount' || field === 'tardyCount') {
+                    student[field] = parseFloat(value) || 0;
+                } else if (field === 'projectSubmitted' || field === 'homeworkSubmitted') {
+                    student[field] = value;
+                } else if (field === 'postGrade') {
+                    student[field] = value === '' ? null : parseFloat(value);
+                } else {
+                    student[field] = value;
+                }
+                calculateAllGrades();
+            }
+        }
+
+        // إضافة سطر لطالب جديد
+        function addNewStudentRow() {
+            const newId = students.length > 0 ? Math.max(...students.map(s => s.id)) + 1 : 1;
+            const newStudent = {
+                id: newId,
+                name: `طالب جديد رقم ${newId}`,
+                oral: 0,
+                written: 0,
+                skill: "يحتاج فحص المهارات التعليمية لتعويض الفاقد",
+                action: "مراجعة وحل أوراق عمل ومشاريع",
+                postGrade: null,
+                projectSubmitted: false,
+                homeworkSubmitted: false,
+                absenceCount: 0,
+                tardyCount: 0,
+                behaviorStatus: "هادئ ومستقر",
+                behaviorNotes: "مستقر السلوك."
+            };
+            students.push(newStudent);
+            calculateAllGrades();
+            showToast("تمت إضافة سطر الطالب الجديد بنجاح!");
+        }
+
+        // حذف طالب
+        function deleteStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (student) {
+                showConfirmDialog(
+                    "حذف الطالب من السجل",
+                    `هل أنت متأكد من رغبتك في حذف الطالب "${student.name}" نهائياً من كافة السجلات والتقارير؟`,
+                    () => {
+                        students = students.filter(s => s.id !== id);
+                        calculateAllGrades();
+                        showToast("تم حذف الطالب من السجلات بنجاح!");
+                    }
+                );
+            }
+        }
+
+        // تحديث القائمة المنسدلة لاختيار الطالب في البطاقة الشاملة
+        function updateReportStudentSelector() {
+            const selector = document.getElementById('report-student-selector');
+            if (!selector) return;
+            const currentSelected = selector.value;
+            
+            selector.innerHTML = '';
+
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.innerText = student.name;
+                selector.appendChild(option);
+            });
+
+            if (currentSelected && students.some(s => s.id == currentSelected)) {
+                selector.value = currentSelected;
+            } else if (students.length > 0) {
+                selector.value = students[0].id;
+            }
+            
+            renderIndividualReport();
+        }
+
+        // إعداد وعرض تقرير البطاقة الشاملة للطالب المختار
+        function renderIndividualReport() {
+            const selector = document.getElementById('report-student-selector');
+            if (!selector || !selector.value) return;
+
+            const studentId = parseInt(selector.value);
+            const student = students.find(s => s.id === studentId);
+            if (!student) return;
+
+            const maxOral = parseFloat(document.getElementById('max-oral').value) || 0;
+            const maxWritten = parseFloat(document.getElementById('max-written').value) || 0;
+            const totalMax = maxOral + maxWritten;
+
+            const originalTotal = student.oral + student.written;
+            let finalTotal = originalTotal;
+            let isImproved = false;
+
+            if (student.postGrade !== null && student.postGrade !== undefined && student.postGrade !== '') {
+                const postVal = parseFloat(student.postGrade) || 0;
+                if (postVal > originalTotal) {
+                    finalTotal = postVal;
+                    isImproved = true;
+                }
+            }
+
+            const percentage = totalMax > 0 ? (finalTotal / totalMax) * 100 : 0;
+            let grade = '';
+            let statusBadge = '';
+
+            if (percentage >= 90) {
+                grade = 'ممتاز 🌟';
+                statusBadge = '<span class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800">متميز ومستقر</span>';
+            } else if (percentage >= 80) {
+                grade = 'جيد جداً';
+                statusBadge = '<span class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">متفوق ومستقر</span>';
+            } else if (percentage >= 70) {
+                grade = 'جيد';
+                statusBadge = '<span class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">جيد ومتوسط</span>';
+            } else if (percentage >= 60) {
+                grade = 'مقبول';
+                statusBadge = '<span class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800">مقبول متمكن</span>';
+            } else {
+                grade = 'ضعيف';
+                statusBadge = '<span class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800">مستهدف بالدعم</span>';
+            }
+
+            // عرض البيانات الأكاديمية بالتقرير
+            document.getElementById('report-student-name').innerText = student.name;
+            document.getElementById('report-final-status-badge').innerHTML = statusBadge;
+            document.getElementById('report-oral-grade').innerText = `${student.oral} / ${maxOral}`;
+            document.getElementById('report-written-grade').innerText = `${student.written} / ${maxWritten}`;
+            document.getElementById('report-improvement-grade').innerText = student.postGrade !== null ? `${student.postGrade} / ${totalMax}` : 'لا يوجد رصد';
+            document.getElementById('report-final-percentage').innerText = `${percentage.toFixed(0)}% (${finalTotal} من ${totalMax})`;
+            document.getElementById('report-grade-word').innerText = grade;
+
+            // السلوك والمواظبة بالتقرير
+            document.getElementById('report-absence-count').innerText = `${student.absenceCount || 0} أيام`;
+            document.getElementById('report-tardy-count').innerText = `${student.tardyCount || 0} أيام`;
+            
+            const attendanceRate = Math.max(0, 100 - ((student.absenceCount || 0) * 5));
+            document.getElementById('report-attendance-rate').innerText = `${attendanceRate}%`;
+            document.getElementById('report-behavior-status').innerText = student.behaviorStatus || 'هادئ ومستقر';
+            document.getElementById('report-behavior-notes').innerText = student.behaviorNotes || 'لا توجد ملاحظات سلبية، الطالب منضبط وخلوق.';
+
+            // حالة تسليم الأعمال بالتقرير
+            const projStatus = document.getElementById('report-project-status');
+            if (student.projectSubmitted) {
+                projStatus.innerText = '✓ تم التسليم';
+                projStatus.className = 'text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full';
+            } else {
+                projStatus.innerText = '✗ لم يسلم بعد';
+                projStatus.className = 'text-xs font-bold text-red-500 bg-red-50 px-3 py-1 rounded-full';
+            }
+
+            const hwStatus = document.getElementById('report-homework-status');
+            if (student.homeworkSubmitted) {
+                hwStatus.innerText = '✓ تم التسليم';
+                hwStatus.className = 'text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full';
+            } else {
+                hwStatus.innerText = '✗ لم يسلم بعد';
+                hwStatus.className = 'text-xs font-bold text-red-500 bg-red-50 px-3 py-1 rounded-full';
+            }
+
+            // الخطة العلاجية بالتقرير
+            if (originalTotal < totalMax) {
+                document.getElementById('report-remediation-skill').innerText = student.skill || 'لم يتم الحصر بعد.';
+                document.getElementById('report-remediation-action').innerText = student.action || 'جاري التقييم والتمكين.';
+            } else {
+                document.getElementById('report-remediation-skill').innerText = 'لا يوجد فاقد، حاصل على الدرجة الكاملة مسبقاً.';
+                document.getElementById('report-remediation-action').innerText = 'تم تقديم إثراء معرفي وأنشطة إضافية لتطوير المهارات القيادية.';
+            }
+
+            // تحديث التوقيع التاريخ والوقت
+            const today = new Date();
+            document.getElementById('report-date').innerText = `تاريخ الرصد: ${today.toLocaleDateString('ar-SA')}`;
+        }
+
+        // حساب وعرض تقرير الواجبات والمشاريع المطور (الورقة الخامسة)
+        function renderTasksReport() {
+            const tableBody = document.getElementById('tasks-report-table-body');
+            if (!tableBody) return;
+            tableBody.innerHTML = '';
+
+            let totalStudents = students.length;
+            let projectDelivered = 0;
+            let homeworkDelivered = 0;
+
+            students.forEach(student => {
+                if (student.projectSubmitted) projectDelivered++;
+                if (student.homeworkSubmitted) homeworkDelivered++;
+
+                let overallStatus = '<span class="text-xs bg-red-50 text-red-600 font-bold px-2.5 py-1 rounded-full">✗ غير ملتزم</span>';
+                if (student.projectSubmitted && student.homeworkSubmitted) {
+                    overallStatus = '<span class="text-xs bg-emerald-50 text-emerald-600 font-bold px-2.5 py-1 rounded-full">✓ مكتمل الالتزام</span>';
+                } else if (student.projectSubmitted || student.homeworkSubmitted) {
+                    overallStatus = '<span class="text-xs bg-yellow-50 text-yellow-600 font-bold px-2.5 py-1 rounded-full">⚠ التزام جزئي</span>';
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-gray-50 border-b border-gray-100 transition duration-150';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-brand-dark">${student.name}</td>
+                    <td class="py-3 px-4 text-center">
+                        ${student.projectSubmitted ? '<span class="text-emerald-600 font-bold">✓ تم التسليم</span>' : '<span class="text-red-500">✗ لم يسلم</span>'}
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                        ${student.homeworkSubmitted ? '<span class="text-emerald-600 font-bold">✓ تم التسليم</span>' : '<span class="text-red-500">✗ لم يسلم</span>'}
+                    </td>
+                    <td class="py-3 px-4 text-center">${overallStatus}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            const projPercent = totalStudents > 0 ? (projectDelivered / totalStudents) * 100 : 0;
+            const hwPercent = totalStudents > 0 ? (homeworkDelivered / totalStudents) * 100 : 0;
+
+            document.getElementById('project-percentage-lbl').innerText = `${projPercent.toFixed(0)}%`;
+            document.getElementById('project-progress-bar').style.width = `${projPercent}%`;
+            document.getElementById('project-delivered-count').innerText = projectDelivered;
+            document.getElementById('project-pending-count').innerText = totalStudents - projectDelivered;
+
+            document.getElementById('homework-percentage-lbl').innerText = `${hwPercent.toFixed(0)}%`;
+            document.getElementById('homework-progress-bar').style.width = `${hwPercent}%`;
+            document.getElementById('homework-delivered-count').innerText = homeworkDelivered;
+            document.getElementById('homework-pending-count').innerText = totalStudents - homeworkDelivered;
+        }
+
+        // تبديل التبويب النشط
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-dark', 'text-white', 'active');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-100');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.remove('text-gray-600', 'hover:bg-gray-100');
+            activeBtn.classList.add('bg-brand-dark', 'text-white', 'active');
+
+            if (tabId === 'tab-student-report') {
+                renderIndividualReport();
+                updateReportSignatures();
+            }
+        }
+
+        function promptResetToDefaults() {
+            showConfirmDialog(
+                "إعادة تعيين السجل بالكامل",
+                "هل تريد بالتأكيد تصفير كافة تعديلاتك وتوليد القائمة الافتراضية الأولى من جديد؟ سيتم محو الدرجات والبيانات المسجلة حالياً.",
+                resetToDefaults
+            );
+        }
+
+        function resetToDefaults() {
+            localStorage.removeItem('grade_tracker_students');
+            localStorage.removeItem('grade_tracker_max_oral');
+            localStorage.removeItem('grade_tracker_max_written');
+            localStorage.removeItem('grade_tracker_period');
+            
+            document.getElementById('max-oral').value = "20";
+            document.getElementById('max-written').value = "80";
+            document.getElementById('period-selector').value = "الفترة الأولى";
+            
+            loadOrCreateData();
+            showToast("تمت إعادة ضبط السجلات التفاعلية بنجاح");
+        }
+
+        // عرض إشعار منبثق للمستخدم عند النسخ أو إجراء العمليات
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').innerText = text;
+            toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+            }, 3000);
+        }
+
+        function copyToClipboard(text) {
+            // استخدام الطريقة البديلة الموصى بها لتفادي قيود الـ Iframe في بعض المتصفحات
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast("تم نسخ صيغة Excel البرمجية للحافظة!");
+        }
+
+        // تصدير البيانات الفعلية لملف Excel (CSV يدعم اللغة العربية)
+        function exportToExcel() {
+            const maxOral = parseFloat(document.getElementById('max-oral').value) || 0;
+            const maxWritten = parseFloat(document.getElementById('max-written').value) || 0;
+            const totalMax = maxOral + maxWritten;
+            const period = document.getElementById('period-selector').value;
+
+            // استخدام ترميز UTF-8 مع ملف تعريف المظهر (BOM) لضمان قراءة اللغة العربية بشكل سليم في Excel
+            let csvContent = "\uFEFF"; 
+            
+            csvContent += `سجل رصد مستويات الطلاب وأثر الخطة العلاجية والمهام والسلوك - ${period}\r\n`;
+            csvContent += `الدرجة القصوى للشفهي: ${maxOral} | الدرجة القصوى للتحريري: ${maxWritten} | المجموع الكلي للفترة: ${totalMax}\r\n\r\n`;
+            
+            // رؤوس أعمدة جدول الدرجات والسلوك المحدث
+            csvContent += "م,اسم الطالب,الدرجة الشفهية,درجة الاختبار التحريري,المجموع الأصلي,درجة التحسين,تسليم المشروع,تسليم الواجبات,المجموع النهائي,النسبة المئوية النهائية,التقدير النهائي,حالات الغياب (يوم),حالات التأخر (يوم),التقييم السلوكي,ملاحظات المعلم السلوكية\r\n";
+
+            students.forEach((student, index) => {
+                const originalTotal = student.oral + student.written;
+                let finalTotal = originalTotal;
+                if (student.postGrade !== null && student.postGrade !== undefined && student.postGrade !== '') {
+                    finalTotal = Math.max(originalTotal, parseFloat(student.postGrade) || 0);
+                }
+                const percentage = totalMax > 0 ? (finalTotal / totalMax) * 100 : 0;
+                let grade = '';
+
+                if (percentage >= 90) grade = 'ممتاز';
+                else if (percentage >= 80) grade = 'جيد جداً';
+                else if (percentage >= 70) grade = 'جيد';
+                else if (percentage >= 60) grade = 'مقبول';
+                else grade = 'ضعيف';
+
+                const projectStatus = student.projectSubmitted ? "نعم" : "لا";
+                const homeworkStatus = student.homeworkSubmitted ? "نعم" : "لا";
+                const postGradeVal = student.postGrade !== null && student.postGrade !== undefined ? student.postGrade : "";
+                
+                const cleanName = student.name.replace(/,/g, ' ');
+                const cleanNotes = (student.behaviorNotes || '').replace(/,/g, ' ');
+
+                csvContent += `${index + 1},${cleanName},${student.oral},${student.written},${originalTotal},${postGradeVal},${projectStatus},${homeworkStatus},${finalTotal},${percentage.toFixed(0)}%,${grade},${student.absenceCount},${student.tardyCount},${student.behaviorStatus},${cleanNotes}\r\n`;
+            });
+
+            // تصفية الطلاب المستحقين للتحسين
+            const weakStudents = students.filter(student => {
+                const total = student.oral + student.written;
+                return total < totalMax;
+            });
+
+            if (weakStudents.length > 0) {
+                csvContent += "\r\n\r\n";
+                csvContent += "سجل الخطة العلاجية وقياس الأثر (الطلاب دون الدرجة الكاملة)\r\n";
+                csvContent += "م,اسم الطالب المستهدف,المجموع السابق,المهارات والفاقد التعليمي غير المتقن,نوع الإجراء والتدخل المقترح,الدرجة بعد التحسين,حالة الأثر اللاحقة\r\n";
+                
+                weakStudents.forEach((student, index) => {
+                    const total = student.oral + student.written;
+                    const cleanName = student.name.replace(/,/g, ' ');
+                    const cleanSkill = (student.skill || '').replace(/,/g, ' ').replace(/\n/g, ' ');
+                    const cleanAction = (student.action || '').replace(/,/g, ' ').replace(/\n/g, ' ');
+                    const postGrade = student.postGrade !== null && student.postGrade !== undefined ? student.postGrade : 'لم ترصد بعد';
+                    
+                    let postStatus = 'في الانتظار';
+                    if (student.postGrade !== null && student.postGrade !== undefined && student.postGrade !== '') {
+                        postStatus = student.postGrade >= totalMax ? 'تم التمكين الكامل (100%)' : 'تحسن مستمر';
+                    }
+
+                    csvContent += `${index + 1},${cleanName},${total},${cleanSkill},${cleanAction},${postGrade},${postStatus}\r\n`;
+                });
+            }
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", `سجل_الدرجات_والسلوك_والخطة_العلاجية.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast("تم توليد وتنزيل ملف Excel بنجاح!");
+        }
+
+        function exportToExcelSimulation() {
+            switchTab('tab-instructions');
+            showToast("تم توجيهك لصفحة تعليمات وصيغ إكسل!");
+        }
+
+        function openCertificate(studentName) {
+            document.getElementById('cert-student-name-lbl').innerText = studentName;
+            updateCertText();
+            
+            const modal = document.getElementById('certificate-modal');
+            const inner = modal.querySelector('.transform');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                inner.classList.remove('scale-95');
+                inner.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeCertificate() {
+            const modal = document.getElementById('certificate-modal');
+            const inner = modal.querySelector('.transform');
+            modal.classList.add('opacity-0');
+            inner.classList.remove('scale-100');
+            inner.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // تحديث النصوص التفاعلية المعروضة على الشهادة أثناء الكتابة الفورية
+        function updateCertText() {
+            const schoolInput = document.getElementById('cert-school-input').value || '................';
+            const subjectInput = document.getElementById('cert-subject-input').value || '................';
+            const teacherInput = document.getElementById('cert-teacher-input').value || '................';
+            const principalInput = document.getElementById('cert-principal-input').value || '................';
+
+            document.getElementById('cert-school-lbl').innerText = schoolInput;
+            document.getElementById('cert-subject-lbl').innerText = subjectInput;
+            document.getElementById('cert-teacher-lbl').innerText = teacherInput;
+            document.getElementById('cert-principal-lbl').innerText = principalInput;
+        }
+
+        function printCert() {
+            document.body.classList.add('printing-cert');
+            window.print();
+            window.onafterprint = () => {
+                document.body.classList.remove('printing-cert');
+            };
+            setTimeout(() => {
+                document.body.classList.remove('printing-cert');
+            }, 1500);
+        }
+
+        function printIndividualReport() {
+            document.body.classList.add('printing-individual-report');
+            window.print();
+            window.onafterprint = () => {
+                document.body.classList.remove('printing-individual-report');
+            };
+            setTimeout(() => {
+                document.body.classList.remove('printing-individual-report');
+            }, 1500);
+        }
+
+        // تشغيل الأداة التفاعلية تلقائياً عند تحميل الصفحة
+        window.onload = function() {
+            loadOrCreateData();
+        };
+    </script>
+</body>
+</html>
